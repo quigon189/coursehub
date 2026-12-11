@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Добавить курс — CourseHub{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Добавить курс</h1>
+<form method="post" action="{{ url_for('routes.add_course') }}" class="row g-3" style="max-width: 640px">
+  <div class="col-12">
+    <label class="form-label">Название</label>
+    <input type="text" name="title" class="form-control" required
+           value="{{ form.get('title', '') }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Инструктор</label>
+    <input type="text" name="instructor" class="form-control" required
+           value="{{ form.get('instructor', '') }}">
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Уровень</label>
+    <select name="level" class="form-select">
+      {% for lvl in ('beginner','intermediate','advanced') %}
+        <option value="{{ lvl }}" {{ 'selected' if form.get('level') == lvl }}>{{ lvl }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-6">
+    <label class="form-label">Длительность, ч</label>
+    <input type="number" name="duration_hours" min="0" class="form-control"
+           value="{{ form.get('duration_hours', '0') }}">
+  </div>
+  <div class="col-12">
+    <label class="form-label">Описание</label>
+    <textarea name="description" class="form-control" rows="3">{{ form.get('description', '') }}</textarea>
+  </div>
+  <div class="col-12">
+    <button class="btn btn-primary" type="submit">Сохранить</button>
+    <a class="btn btn-link" href="{{ url_for('routes.index') }}">Отмена</a>
+  </div>
+</form>
+{% endblock %}

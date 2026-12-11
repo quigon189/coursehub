@@ -32,33 +32,34 @@ def stats():
     cfg = current_app.config["APP_CONFIG"]
     r = cache.get_redis()
 
-    info_raw = {}
-    keys = []
-    last_source = None
-    errors = []
+    info_view = {}
+    keys: list[str] = []
+    last_source: Optional[str] = None
+    errors: list[str] = []
 
-    try:
-        info_raw = r.info()
-        keys = sorted(r.keys("courses:*") + r.keys("course:*"))
-        last_source = r.get(KEY_LAST_SOURCE)
-    except Exception as exc:  # noqa: BLE001 — stats не должен падать
-        log.warning("/stats redis error: %s", exc)
-        errors.append(f"redis: {exc}")
-
-    # компактный набор полей из INFO, чтобы страница не была простынёй
-    info_view = {
-        "redis_version": info_raw.get("redis_version"),
-        "uptime_in_seconds": info_raw.get("uptime_in_seconds"),
-        "connected_clients": info_raw.get("connected_clients"),
-        "used_memory_human": info_raw.get("used_memory_human"),
-        "total_commands_processed": info_raw.get("total_commands_processed"),
-        "keyspace_hits": info_raw.get("keyspace_hits"),
-        "keyspace_misses": info_raw.get("keyspace_misses"),
-        "db0": info_raw.get("db0"),
-    }
+    # сначала честно проверим Redis — дальше идём только если он жив
+    redis_ok = cache.ping(timeout=2.0)
+    if redis_ok:
+        try:
+            info_raw = r.info()
+            info_view = {
+                "redis_version": info_raw.get("redis_version"),
+                "uptime_in_seconds": info_raw.get("uptime_in_seconds"),
+                "connected_clients": info_raw.get("connected_clients"),
+                "used_memory_human": info_raw.get("used_memory_human"),
+                "total_commands_processed": info_raw.get("total_commands_processed"),
+                "keyspace_hits": info_raw.get("keyspace_hits"),
+                "keyspace_misses": info_raw.get("keyspace_misses"),
+                "db0": info_raw.get("db0"),
+            }
+            keys = sorted(r.keys("courses:*") + r.keys("course:*"))
+            last_source = r.get(KEY_LAST_SOURCE)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("/stats redis error: %s", exc)
+            errors.append(f"redis: {exc}")
+            redis_ok = False
 
     db_ok = db.ping(timeout=2.0)
-    redis_ok = cache.ping(timeout=2.0)
 
     return render_template(
         "stats.html",

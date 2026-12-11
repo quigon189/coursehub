@@ -35,6 +35,38 @@ def create_app() -> Flask:
     app.register_blueprint(health_bp)
     app.register_blueprint(routes_bp)
 
+    # error handlers
+    from flask import render_template
+    from werkzeug.exceptions import HTTPException
+
+    @app.errorhandler(404)
+    def _not_found(_e):
+        return (
+            render_template(
+                "error.html",
+                message="Страница не найдена",
+                hint="Проверь URL или вернись в каталог.",
+                details=None,
+            ),
+            404,
+        )
+
+    @app.errorhandler(Exception)
+    def _unhandled(e):
+        # HTTPException (403/404/405/...) — отдаём как есть, у них свои страницы
+        if isinstance(e, HTTPException):
+            return e
+        log.exception("Необработанная ошибка")
+        return (
+            render_template(
+                "error.html",
+                message="Внутренняя ошибка сервера",
+                hint="Подробности в логах приложения (docker logs / journalctl).",
+                details=str(e),
+            ),
+            500,
+        )
+
     log.info(
         "CourseHub запущен: db=%s:%s/%s redis=%s:%s/%s ttl=%ss",
         cfg.db_host, cfg.db_port, cfg.db_name,
