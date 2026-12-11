@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}/stats — CourseHub{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Отладка: /stats</h1>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">health</h6>
+        <p class="mb-1">database: <span class="badge {{ 'bg-success' if db_ok else 'bg-danger' }}">{{ 'ok' if db_ok else 'fail' }}</span></p>
+        <p class="mb-0">redis: <span class="badge {{ 'bg-success' if redis_ok else 'bg-danger' }}">{{ 'ok' if redis_ok else 'fail' }}</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">последний источник каталога</h6>
+        <p class="mb-0"><code>{{ last_source or '—' }}</code></p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="card-subtitle mb-2 text-muted">CACHE_TTL</h6>
+        <p class="mb-0">{{ config.cache_ttl }} сек</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if errors %}
+<div class="alert alert-warning">
+  {% for e in errors %}<div>{{ e }}</div>{% endfor %}
+</div>
+{% endif %}
+
+<h2 class="h5">Redis INFO (избранное)</h2>
+<table class="table table-sm table-striped">
+  <tbody>
+  {% for k, v in info.items() %}
+    <tr><th style="width:40%">{{ k }}</th><td><code>{{ v }}</code></td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 class="h5">Ключи courses:*, course:*</h2>
+{% if keys %}
+<ul class="list-group">
+  {% for k in keys %}<li class="list-group-item"><code>{{ k }}</code></li>{% endfor %}
+</ul>
+{% else %}
+<p class="text-muted">Ключей нет — каталог ещё не запрашивали.</p>
+{% endif %}
+
+<h2 class="h5 mt-4">Конфигурация</h2>
+<table class="table table-sm table-striped">
+  <tbody>
+    <tr><th>DB_HOST</th><td><code>{{ config.db_host }}:{{ config.db_port }}/{{ config.db_name }}</code></td></tr>
+    <tr><th>REDIS_HOST</th><td><code>{{ config.redis_host }}:{{ config.redis_port }} db={{ config.redis_db }}</code></td></tr>
+    <tr><th>CACHE_TTL</th><td><code>{{ config.cache_ttl }}</code></td></tr>
+  </tbody>
+</table>
+{% endblock %}
