@@ -1,0 +1,14 @@
+.git
+.gitignore
+__pycache__
+*.pyc
+.venv
+venv
+.env
+.env.*
+!.env.example
+.idea
+.vscode
+*.md
+.pytest_cache
+.ruff_cache
