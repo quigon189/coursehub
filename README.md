@@ -52,9 +52,9 @@ psql -U coursehub -d coursehub -f sql/init.sql    # один раз, на пус
 cp .env.example .env
 # при необходимости поправь DB_PASSWORD, FLASK_SECRET_KEY
 
-# 4) dev-сервер
-python -m app
+# 4) dev-сервер, только локальный запуск
+flask --app wsgi:app --debug run -p 8000
 # → http://127.0.0.1:8000/
 
-# или прод-режим gunicorn (как будет в заданиях)
+# или прод-режим gunicorn (как должно быть в заданиях)
 gunicorn --bind 0.0.0.0:8000 --workers 2 wsgi:app
